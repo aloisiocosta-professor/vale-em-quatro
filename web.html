@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vale em Quatro</title>
+<style>
+:root{color-scheme:dark;background:#111426;color:#fff4dc;font:1rem system-ui,sans-serif}
+body{margin:0} main{max-width:34rem;margin:auto;padding:1rem}
+h1{font-size:clamp(2rem,9vw,3.8rem);margin:.15em 0;letter-spacing:-.045em}
+small{color:#b6f3d9;text-transform:uppercase;letter-spacing:.15em}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:.4rem;background:#080a17}
+#status{line-height:1.6;min-height:3.2em} .ctrl{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+button{border:0;border-radius:.35rem;padding:.7rem .45rem;min-height:3rem;font:inherit;font-weight:750;cursor:pointer;background:#aef0cc;color:#111426}
+button:nth-child(2){background:#ffe280}button:last-child{grid-column:span 2;background:#343b5d;color:#fff4dc}
+button:focus-visible{outline:3px solid white;outline-offset:3px} .hint{color:#d3d9ef;font-size:.88rem}
+</style>
+<main>
+<small>Experimento 01 · AssemblyScript / Wasm</small>
+<h1>Vale em Quatro</h1>
+<p>Gire a câmera. Há um cristal em cada direção.</p>
+<canvas width="256" height="192" aria-label="A raposa e a paisagem na direção selecionada"></canvas>
+<p role="status" id="status">Carregando o jogo…</p>
+<div class="ctrl">
+<button id="turn" disabled>↻ Girar (B)</button>
+<button id="collect" disabled>◆ Coletar (A)</button>
+<button id="reset" disabled>Recomeçar (Enter)</button>
+</div>
+<p class="hint">No celular, toque nos botões. No teclado, use B, A e Enter quando o foco não estiver em um botão.</p>
+</main>
+<script>
+const {maps,chr,colors,angles,wasm} = __DATA__;
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const buttons=Object.fromEntries(['turn','collect','reset'].map(id=>[id,document.getElementById(id)]));
+const status=document.getElementById('status');
+function tile(id,x,y) {
+ const t=chr[id];
+ for(let j=0;j<8;j++) for(let i=0;i<8;i++){
+  ctx.fillStyle=colors[Number(t[j][i])];
+  ctx.fillRect(x+i,y+j,1,1);
+ }
+}
+async function start(){
+ const {instance}=await WebAssembly.instantiate(Uint8Array.from(atob(wasm),c=>c.charCodeAt(0)));
+ const game=instance.exports;
+ function show(){
+  const v=game.angle(),g=game.found();
+  const count=[0,1,2,3].filter(i=>g&(1<<i)).length;
+  for(let y=3;y<27;y++) for(let x=0;x<32;x++)tile(maps[v][y*32+x],x*8,(y-3)*8);
+  if(!(g&(1<<v)))tile(3,15*8,(14-3)*8);
+  for(let i=0;i<4;i++)tile(g&(1<<i)?6:5,(14+i)*8,(26-3)*8);
+  status.textContent=angles[v]+' · '+count+'/4 cristais'+(g===15?' · Vale completo!':'');
+  canvas.setAttribute('aria-label','Paisagem vista do '+angles[v]+'.');
+ }
+ function action(n){game[n]();show();}
+ for(const [n,b] of Object.entries(buttons)){b.disabled=false;b.onclick=()=>action(n);}
+ addEventListener('keydown',e=>{
+  if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target instanceof HTMLButtonElement)return;
+  const n={a:'collect',b:'turn',Enter:'reset'}[e.key.length===1?e.key.toLowerCase():e.key];
+  if(n){e.preventDefault();action(n);}
+ });
+ show();
+}
+start().catch(e=>{status.textContent='Não foi possível iniciar o WebAssembly.';console.error(e);});
+</script>
+</html>
