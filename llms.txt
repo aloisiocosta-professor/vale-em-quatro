@@ -1,0 +1,20 @@
+# Vale em Quatro · Expedição Ridge
+
+> Jogo web estático: raposa explorável, 60 vistas de câmera e sete cristais. Lógica em AssemblyScript compilada para WebAssembly, com JavaScript, HTML e Canvas 2D na interface.
+
+- Repositório canônico: https://github.com/aloisiocosta-professor/vale-em-quatro (branch main)
+- Site publicado: https://aloisiocosta-professor.github.io/vale-em-quatro/
+- Documentação principal: https://github.com/aloisiocosta-professor/vale-em-quatro/blob/main/README.md
+
+## Código atual
+
+- [ridge.html](https://github.com/aloisiocosta-professor/vale-em-quatro/blob/main/ridge.html): interface de toque e teclado, Canvas e indicador de coleta.
+- [ridge-ui.js](https://github.com/aloisiocosta-professor/vale-em-quatro/blob/main/ridge-ui.js): controla a entrada, chama o motor Wasm e desenha o quadro.
+- [ridge-core.ts](https://github.com/aloisiocosta-professor/vale-em-quatro/blob/main/ridge-core.ts): posição, colisão, pulo, câmera e coleta dos sete cristais.
+- [build-ridge.mjs](https://github.com/aloisiocosta-professor/vale-em-quatro/blob/main/build-ridge.mjs): gera dist/site/ com PNGs das 60 vistas, atlas da raposa e dados do mundo.
+- [vendor/ridge/](https://github.com/aloisiocosta-professor/vale-em-quatro/tree/main/vendor/ridge): fonte MIT fixada usada apenas no build para gerar terreno, projeções e arte. Inclua essa pasta ao analisar a cadeia de assets.
+- [ci.yml](https://github.com/aloisiocosta-professor/vale-em-quatro/blob/main/.github/workflows/ci.yml): compila, testa e publica no GitHub Pages a partir de main.
+
+## Contrato da descrição
+
+O jogador caminha e pula para alcançar cristais. A câmera troca entre imagens estáticas geradas no build; não há renderização 3D em tempo real. Não há emulação, ROM publicada neste build, servidor de jogos, banco de dados ou autenticação. A plataforma suportada por esta versão é o navegador. O gerador deriva do Ridge para NES, mas o motor web é compilado para Wasm.

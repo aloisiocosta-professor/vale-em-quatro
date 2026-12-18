@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.3.0
+
+- Mantém somente a Expedição Ridge web de 60 vistas na árvore ativa e no GitHub Pages.
+- Documenta arquitetura, controles e build no README, em `llms.txt` e com JSDoc.
+- Não altera as regras de exploração, movimento ou coleta.
+
 ## 0.2.0
 
 - Expedição Ridge na web: 60 vistas geradas pelo código NES original, terreno do pomar, raposa direcional, caminhada, pulo, rio e sete cristais.
