@@ -6,6 +6,15 @@
 - Site publicado: https://aloisiocosta-professor.github.io/vale-em-quatro/
 - Documentação principal: https://github.com/aloisiocosta-professor/vale-em-quatro/blob/main/README.md
 
+## Construção por agente
+
+Prompt canônico: construir um jogo web estático de exploração com 60 vistas pré-calculadas, movimento e pulo, sete cristais, motor AssemblyScript/Wasm e interface JavaScript/Canvas 2D com toque e teclado. Não gerar ROM ou versão NES. Usar a especificação e os critérios de aceite desta branch, e registrar o commit analisado. O protótipo de quatro vistas não faz parte da versão ativa.
+
+- [AGENTS.md](https://github.com/aloisiocosta-professor/vale-em-quatro/blob/main/AGENTS.md): regras de trabalho para agentes.
+- [Especificação](https://github.com/aloisiocosta-professor/vale-em-quatro/blob/main/docs/agentic/spec.md): requisitos e evidências de aceite.
+- [Workflow](https://github.com/aloisiocosta-professor/vale-em-quatro/blob/main/docs/agentic/workflow.md): loop, grafo, orçamento de tentativas e classificação de dificuldade.
+- [ridge-spec](https://github.com/aloisiocosta-professor/vale-em-quatro/blob/main/.agents/skills/ridge-spec/SKILL.md) e [ridge-verification](https://github.com/aloisiocosta-professor/vale-em-quatro/blob/main/.agents/skills/ridge-verification/SKILL.md): instruções reutilizáveis, também legíveis sem instalador.
+
 ## Código atual
 
 - [ridge.html](https://github.com/aloisiocosta-professor/vale-em-quatro/blob/main/ridge.html): interface de toque e teclado, Canvas e indicador de coleta.

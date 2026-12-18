@@ -4,6 +4,20 @@
 
 Vale em Quatro é um jogo web de exploração inspirado na edição NES de Ridge. Você controla uma raposa, atravessa o rio e explora o pomar para encontrar **sete cristais**. A câmera percorre **60 vistas** pré-calculadas. O motor é escrito em **AssemblyScript**, compilado para **WebAssembly (Wasm)**. JavaScript recebe os comandos e desenha o mundo em **Canvas 2D**.
 
+## Como reconstruir o jogo com um agente de IA
+
+> **Prompt canônico:** Reconstrua a Expedição Ridge como um jogo **web estático**. Use **60 imagens de terreno pré-calculadas**, uma raposa que anda e pula e **sete cristais coletados ao entrar nas células**. O motor em AssemblyScript/Wasm é dono da posição, câmera e coleta; a interface em JavaScript recebe toque e teclado, chama o motor e desenha por Canvas 2D. Gere a saída em `dist/site/`; não implemente cartucho NES, emulador, backend ou 3D em tempo real. A versão ativa é essa expedição, não o protótipo inicial.
+
+| Prática | Como aplicar aqui |
+|---|---|
+| **Agente e skills** | Comece por [AGENTS.md](AGENTS.md). Use [ridge-spec](.agents/skills/ridge-spec/SKILL.md) para transformar pedido em especificação e [ridge-verification](.agents/skills/ridge-verification/SKILL.md) para obter evidência. São instruções locais do repositório, não plugins instalados globalmente. |
+| **Spec-driven** | Antes de editar, mapeie objetivo → requisito identificável → tarefa → teste. A [especificação vigente](docs/agentic/spec.md) define o comportamento, os limites e o aceite. |
+| **Loop Engineering** | Reproduza → escreva um teste de regressão → faça a menor mudança → rode e inspecione os testes. Se falhar, volte à etapa indicada pela evidência. Pare ao passar ou ao atingir o limite, com registro. |
+| **Graph Engineering** | Separe especificação, implementação, verificações e publicação em etapas com dependências explícitas. O [grafo](docs/agentic/workflow.md) define rotas de falha, permissões e pontos de decisão. Não exige vários agentes nem um orquestrador. |
+| **Hardness** | Classifique a dificuldade por incerteza, abrangência e impacto. Mudanças mais difíceis exigem evidências mais fortes, não mais autonomia. Veja a [régua do projeto](docs/agentic/workflow.md#hardness-régua-do-projeto). |
+
+Use a `main` como fonte atual e registre o SHA lido. Se uma ferramenta mostrar o jogo de quatro vistas, o material não representa a versão ativa. Confirme os requisitos e os arquivos deste README antes de reutilizar qualquer prompt gerado.
+
 ## Controles
 
 | Ação | Teclado | Celular |
