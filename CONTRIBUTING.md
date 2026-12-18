@@ -1,0 +1,7 @@
+# Contribuição
+
+- O fluxo é `feature/*` ou `fix/*` → PR para `develop` → `release/x.y.z` → PR para `main`. Faça backmerge para `develop` após a release. Hotfix parte de `main` e retorna também a `develop`.
+- Use Conventional Commits (por exemplo, `feat(nes): detectar um toque por giro`) e títulos de PR no mesmo formato.
+- Mantenha testes de equivalência 6502/WebAssembly e valide controles de toque e teclado. A CI registra o ator autenticado do evento e seu gatilho original; autoria de commit, identidade do push e assinatura criptográfica são informações distintas.
+- Faça releases SemVer `vMAJOR.MINOR.PATCH` no commit de `main` aprovado e verificado pela CI. Atualize a versão em package.json, package-lock.json e CHANGELOG.md na preparação da release. Não publique tags de commits de `develop`.
+- A intenção da proteção em `main` é exigir PR e verificações, sem exclusão, sobrescrita de histórico ou exceção de administrador.

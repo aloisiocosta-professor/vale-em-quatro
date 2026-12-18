@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "assemblyscript": "0.28.9",
+    "playwright-core": "1.66.1",
+    "romdevtools": "0.170.0"
+  },
+  "name": "vale-em-quatro",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node -e \"require('node:fs').mkdirSync('dist',{recursive:true})\" && asc core.ts -o dist/core.wasm --optimize --runtime stub && node build-nes.mjs && node build-web.mjs",
+    "test": "node test.mjs",
+    "test:web": "node test-web.mjs"
+  }
+}
