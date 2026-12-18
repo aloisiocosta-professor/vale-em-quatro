@@ -2,7 +2,7 @@
 
 ## Objetivo e limites
 
-O jogador explora a paisagem com uma raposa e completa o jogo ao encontrar sete cristais. O navegador roda o motor Wasm; o cenário é composto com imagens geradas na compilação. O desafio é reproduzir esse contrato, não copiar o protótipo anterior nem simular o NES. Leia os créditos e preserve a licença vendorizada.
+O jogador explora a paisagem com uma raposa e completa o jogo ao encontrar sete cristais. O navegador roda o motor Wasm; o cenário é composto com imagens geradas na compilação. Esta especificação é do **alvo web**. Os pacotes retro separados estão descritos em [RELEASES.md](../RELEASES.md). O site não carrega ROM nem emulador. Leia os créditos e preserve a licença vendorizada.
 
 ## Requisitos e aceite
 
@@ -24,4 +24,4 @@ O jogador explora a paisagem com uma raposa e completa o jogo ao encontrar sete 
 
 ## Fora de escopo
 
-ROM, emulador no navegador, multiplayer, servidor, banco, renderização 3D em tempo real e paridade de temporização ou áudio com hardware NES. Passar no Chromium simulado não comprova comportamento em aparelho físico.
+ROM no pacote web, emulador no navegador, multiplayer, servidor, banco, renderização 3D em tempo real e paridade de temporização ou áudio com hardware NES. Passar no Chromium simulado não comprova comportamento em aparelho físico.

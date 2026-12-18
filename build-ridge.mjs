@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {mkdir,readFile,writeFile,copyFile,rm} from 'node:fs/promises';
 import {deflateSync,crc32} from 'node:zlib';
 import {makeProject} from './vendor/ridge/nes.js';
@@ -81,3 +82,28 @@ await writeFile(out+'/index.html',(await readFile('ridge.html','utf8')).replace(
 await copyFile('ridge-ui.js',out+'/ridge-ui.js');
 await copyFile('llms.txt',out+'/llms.txt');
 await copyFile('vendor/ridge/LICENSE',out+'/LICENCA-RIDGE.txt');
+
+/** Ícone pixelado original do pacote web, com uma raposa em fundo verde. */
+const icon=[
+ '................','................','...X........X...','..XXX......XXX..',
+ '..XXXX....XXXX..','..XXXXXXXXXXXX..','..XXXXXXXXXXXX..','...XWXXXXWX...'.padEnd(16,'.'),
+ '...XKXXXXKX...'.padEnd(16,'.'),'....WWXXWW....'.padEnd(16,'.'),'.....WKKW.....'.padEnd(16,'.'),
+ '......WW......'.padEnd(16,'.'),'................','................','................','................',
+];
+for(const size of [192,512]){
+ const pixel=Buffer.alloc(size*size); const colors={'.':1,X:17,W:18,K:16};
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const c=icon[Math.floor(y*16/size)]?.[Math.floor(x*16/size)]??'.';
+  pixel[y*size+x]=colors[c];
+ }
+ await writeFile(out+'/icon-'+size+'.png',png(size,size,pixel));
+}
+await copyFile('pwa/pwa-register.js',out+'/pwa-register.js');
+await copyFile('pwa/manifest.webmanifest',out+'/manifest.webmanifest');
+const hash=createHash('sha256');
+const sw=await readFile('pwa/sw.js','utf8');
+hash.update(sw);
+for(const path of ['index.html','ridge-ui.js','pwa-register.js','manifest.webmanifest','icon-192.png','icon-512.png','llms.txt','LICENCA-RIDGE.txt','ridge/fox.png',...Array.from({length:60},(_,i)=>'ridge/'+i+'.png')]){
+ hash.update(await readFile(out+'/'+path));
+}
+await writeFile(out+'/sw.js',sw.replace('__BUILD_ID__',hash.digest('hex').slice(0,24)));

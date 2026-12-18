@@ -4,9 +4,13 @@
 
 Vale em Quatro é um jogo web de exploração inspirado na edição NES de Ridge. Você controla uma raposa, atravessa o rio e explora o pomar para encontrar **sete cristais**. A câmera percorre **60 vistas** pré-calculadas. O motor é escrito em **AssemblyScript**, compilado para **WebAssembly (Wasm)**. JavaScript recebe os comandos e desenha o mundo em **Canvas 2D**.
 
+## Downloads
+
+Na [release v0.4.0](https://github.com/aloisiocosta-professor/vale-em-quatro/releases/tag/v0.4.0), baixe separadamente a PWA web/Wasm, a ROM NES MMC5 ou a versão **textual** para o simulador sim65 (CPU 6502). Veja [como abrir os três pacotes](docs/RELEASES.md). O site do Pages continua com o jogo web, sem emular o NES nem servir a ROM.
+
 ## Como reconstruir o jogo com um agente de IA
 
-> **Prompt canônico:** Reconstrua a Expedição Ridge como um jogo **web estático**. Use **60 imagens de terreno pré-calculadas**, uma raposa que anda e pula e **sete cristais coletados ao entrar nas células**. O motor em AssemblyScript/Wasm é dono da posição, câmera e coleta; a interface em JavaScript recebe toque e teclado, chama o motor e desenha por Canvas 2D. Gere a saída em `dist/site/`; não implemente cartucho NES, emulador, backend ou 3D em tempo real. A versão ativa é essa expedição, não o protótipo inicial.
+> **Prompt canônico para o alvo web:** Reconstrua a Expedição Ridge como um jogo **web estático**. Use **60 imagens de terreno pré-calculadas**, uma raposa que anda e pula e **sete cristais coletados ao entrar nas células**. O motor em AssemblyScript/Wasm é dono da posição, câmera e coleta; a interface em JavaScript recebe toque e teclado, chama o motor e desenha por Canvas 2D. Gere a saída em `dist/site/`; não implemente cartucho NES, emulador, backend ou 3D em tempo real. A versão ativa é essa expedição, não o protótipo inicial.
 
 | Prática | Como aplicar aqui |
 |---|---|
@@ -53,7 +57,7 @@ flowchart LR
 | [`test-ridge.mjs`](test-ridge.mjs) e [`test-ridge-web.mjs`](test-ridge-web.mjs) | Verificam o motor Wasm e a interação com o site gerado. |
 | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Compila, testa e publica o site estático; só `main` pode publicar. |
 
-O **NES é a referência**, não o destino deste build: o site não emula o console nem inclui ROM. A adaptação preserva o terreno, as vistas e regras centrais, não o sinal analógico, o áudio ou a temporização exata do hardware. Não há backend, autenticação, banco de dados, WebGL nem renderização 3D em tempo real.
+Neste build **web**, o NES é a referência, não o destino: o site não emula o console nem inclui ROM. A ROM e o sim65 são compilados separadamente por `npm run build:retro`. A adaptação preserva o terreno, as vistas e regras centrais, não o sinal analógico, o áudio ou a temporização exata do hardware. Não há backend, autenticação, banco de dados, WebGL nem renderização 3D em tempo real.
 
 ## Compilar e testar
 

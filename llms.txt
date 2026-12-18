@@ -8,7 +8,7 @@
 
 ## Construção por agente
 
-Prompt canônico: construir um jogo web estático de exploração com 60 vistas pré-calculadas, movimento e pulo, sete cristais, motor AssemblyScript/Wasm e interface JavaScript/Canvas 2D com toque e teclado. Não gerar ROM ou versão NES. Usar a especificação e os critérios de aceite desta branch, e registrar o commit analisado. O protótipo de quatro vistas não faz parte da versão ativa.
+Prompt canônico para o alvo web: construir um jogo web estático de exploração com 60 vistas pré-calculadas, movimento e pulo, sete cristais, motor AssemblyScript/Wasm e interface JavaScript/Canvas 2D com toque e teclado. O deploy web não contém ROM ou emulador; a distribuição retro usa pacotes separados. Usar a especificação e os critérios de aceite desta branch, e registrar o commit analisado. O protótipo de quatro vistas não faz parte da versão ativa.
 
 - [AGENTS.md](https://github.com/aloisiocosta-professor/vale-em-quatro/blob/main/AGENTS.md): regras de trabalho para agentes.
 - [Especificação](https://github.com/aloisiocosta-professor/vale-em-quatro/blob/main/docs/agentic/spec.md): requisitos e evidências de aceite.
@@ -26,4 +26,4 @@ Prompt canônico: construir um jogo web estático de exploração com 60 vistas 
 
 ## Contrato da descrição
 
-O jogador caminha e pula para alcançar cristais. A câmera troca entre imagens estáticas geradas no build; não há renderização 3D em tempo real. Não há emulação, ROM publicada neste build, servidor de jogos, banco de dados ou autenticação. A plataforma suportada por esta versão é o navegador. O gerador deriva do Ridge para NES, mas o motor web é compilado para Wasm.
+O jogador caminha e pula para alcançar cristais. A câmera troca entre imagens estáticas geradas no build; não há renderização 3D em tempo real. Não há emulação, ROM publicada neste build, servidor de jogos, banco de dados ou autenticação. O GitHub Pages entrega só a PWA/Wasm. GitHub Releases oferece também uma ROM MMC5 e um executável textual para sim65. Veja https://github.com/aloisiocosta-professor/vale-em-quatro/blob/main/docs/RELEASES.md. O gerador deriva do Ridge para NES, mas o motor web é compilado para Wasm.
