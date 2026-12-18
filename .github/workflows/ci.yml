@@ -45,3 +45,32 @@ jobs:
           name: vale-em-quatro
           path: dist/
           if-no-files-found: error
+      - name: Preparar entrada do site
+        run: |
+          install -Dm644 dist/vale-em-quatro.html _site/index.html
+          cmp dist/vale-em-quatro.html _site/index.html
+      - name: Empacotar site aprovado
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site/
+
+  publicar:
+    name: Publicar no GitHub Pages
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verifica
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Publicar artefato testado
+        id: deploy
+        uses: actions/deploy-pages@v4
