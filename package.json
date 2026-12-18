@@ -2,16 +2,18 @@
   "dependencies": {
     "@sparticuz/chromium": "158.0.1",
     "assemblyscript": "0.28.9",
-    "playwright-core": "1.66.1",
-    "romdevtools": "0.170.0"
+    "playwright-core": "1.66.1"
   },
   "name": "vale-em-quatro",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
-    "build": "node -e \"require('node:fs').mkdirSync('dist',{recursive:true})\" && asc core.ts -o dist/core.wasm --optimize --runtime stub && node build-nes.mjs && node build-web.mjs && asc ridge-core.ts -o dist/ridge.wasm --optimize --runtime stub && node build-ridge.mjs",
-    "test": "node test.mjs && node --test test-ridge.mjs",
-    "test:web": "node test-web.mjs && node test-ridge-web.mjs"
+    "build": "node -e \"require('node:fs').mkdirSync('dist',{recursive:true})\" && asc ridge-core.ts -o dist/ridge.wasm --optimize --runtime stub && node build-ridge.mjs",
+    "test": "node --test test-ridge.mjs",
+    "test:web": "node test-ridge-web.mjs"
   },
-  "type": "module"
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  }
 }

@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   verifica:
-    name: NES e Web
+    name: NES e Web # Nome mantido por ser o check obrigatório da main.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: vale-em-quatro
-          path: dist/
+          path: dist/site/
           if-no-files-found: error
       - name: Preparar entrada do site
         run: |
@@ -51,6 +51,8 @@ jobs:
           cp -a dist/site/. _site/
           test -s _site/index.html
           test -s _site/ridge/59.png
+          test -s _site/llms.txt
+          test ! -e _site/prototipo.html
       - name: Empacotar site aprovado
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

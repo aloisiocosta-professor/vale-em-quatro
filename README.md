@@ -1,42 +1,71 @@
-# Vale em Quatro · protótipo 0.1.0
+# Vale em Quatro · Expedição Ridge
 
-**[Jogar no navegador](https://aloisiocosta-professor.github.io/vale-em-quatro/)**
+**[Jogar no GitHub Pages](https://aloisiocosta-professor.github.io/vale-em-quatro/)**
 
-O site abre a **Expedição Ridge**, uma adaptação web baseada na edição NES do [Ridge](https://github.com/monteslu/retro-3d-ridge). A pé ou pulando, explore o terreno e atravesse o rio para achar sete cristais. Use as setas, A para pular, B para girar e esquerda + B para virar no sentido oposto, ou use os controles de toque.
+Vale em Quatro é um jogo web de exploração inspirado na edição NES de Ridge. Você controla uma raposa, atravessa o rio e explora o pomar para encontrar **sete cristais**. A câmera percorre **60 vistas** pré-calculadas. O motor é escrito em **AssemblyScript**, compilado para **WebAssembly (Wasm)**. JavaScript recebe os comandos e desenha o mundo em **Canvas 2D**.
 
-As 60 vistas e a raposa são geradas a partir do código original de Luis Montes no commit [5db87af](https://github.com/monteslu/retro-3d-ridge/tree/5db87af157a8f90c68f4b0f24e09259f5b1d8314), com os avisos MIT em [vendor/ridge/LICENSE](vendor/ridge/LICENSE). O navegador roda lógica reimplementada em [AssemblyScript](ridge-core.ts), não a ROM NES. A paleta RGB, o acompanhamento da câmera, a composição, os efeitos sonoros e o tempo de execução não pretendem reproduzir o sinal analógico e a temporização exata do console. Nenhum emulador ou ROM de terceiros é publicado pelo site.
+## Controles
 
-Para testar a Expedição localmente depois de compilar, sirva `dist/site` em HTTP (por exemplo, `python -m http.server --directory dist/site 8000`) e abra `http://localhost:8000/`.
+| Ação | Teclado | Celular |
+|---|---|---|
+| Andar | Setas | Segure uma direção |
+| Pular | A | A · Pular |
+| Girar a câmera | Segure B | Segure B · Girar |
+| Girar no sentido oposto | Esquerda + B | Segure ← e B juntos |
+| Reiniciar | Enter (fora dos botões) | Recomeçar |
 
-## Protótipo inicial preservado
+Os cristais são coletados ao passar por eles. Você vence ao coletar os sete.
 
-O texto abaixo descreve o protótipo de quatro vistas (web em `prototipo.html` e NES/NROM), que continua disponível separadamente.
+## Arquitetura
 
-
-Um minijogo em que a raposa permanece no centro. Gire a câmera entre quatro vistas e colete um cristal em cada direção. Quatro luzes no rodapé mostram a coleta. O objetivo é comparar a lógica da mesma regra em duas arquiteturas.
-
-## Jogar
-
-- **Web:** extraia o ZIP e abra `dist/vale-em-quatro.html` em um navegador com WebAssembly. Não depende de servidor nem de internet. Use os três botões na tela ou B, A e Enter quando o foco não estiver num botão. O motor é WebAssembly; JavaScript só liga a interface ao motor e desenha.
-- **NES:** abra `dist/vale-em-quatro.nes` num emulador NES. **B** gira, **A** coleta, **Start** reinicia. Os quatro indicadores acesos significam vitória. A ROM usa NROM (mapper 0), sem MMC5.
-
-## Como foi feito
+```mermaid
+flowchart LR
+  Input["Toque ou teclado"] --> UI["ridge-ui.js"]
+  UI -->|"bitmask de entrada"| Core["ridge-core.ts → módulo Wasm"]
+  Core -->|"posição, câmera, salto e cristais"| UI
+  UI --> Canvas["Canvas 2D e indicador de cristais"]
+  Vendor["vendor/ridge · gerador original"] --> Export["build-ridge.mjs"]
+  Export -->|"60 PNGs, atlas e dados do mundo"| Web["dist/site/"]
+  Web --> UI
+```
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `nes/main.s` | Motor 6502, leitura do controle e atualização da tela |
-| `nes/nrom.cfg` | Mapa de setores para o ligador ld65 |
-| `core.ts` | Mesmo estado e regras em AssemblyScript para compilar em Wasm |
-| `scenes.mjs` | Tiles e quatro paisagens originais, compartilhados no build |
-| `web.html` | Interface e desenho com Canvas |
-| `test.mjs` | Compara o estado nas duas versões; lê a RAM do NES no emulador |
-| `test-web.mjs` | Exercita a interface web com toque e teclado |
+| [`ridge.html`](ridge.html) | Página, palco e controles acessíveis. No build, vira `dist/site/index.html`. |
+| [`ridge-ui.js`](ridge-ui.js) | Entrada por toque e teclado, desenho, áudio, carregamento das vistas e laço de atualização. |
+| [`ridge-core.ts`](ridge-core.ts) | Motor determinístico: posição da raposa, terreno, colisão, salto, rotação e coleta. Não usa DOM, rede nem Canvas. |
+| [`build-ridge.mjs`](build-ridge.mjs) | Exporta as 60 vistas, atlas da raposa e tabelas de terreno/projeção; incorpora os dados e o Wasm no HTML. |
+| [`vendor/ridge/`](vendor/ridge/) | Código original de geração do terreno, projeção e arte. Usado durante a compilação; não roda no navegador. |
+| [`test-ridge.mjs`](test-ridge.mjs) e [`test-ridge-web.mjs`](test-ridge-web.mjs) | Verificam o motor Wasm e a interação com o site gerado. |
+| [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Compila, testa e publica o site estático; só `main` pode publicar. |
 
-Com Node.js 24+, rode `npm ci --ignore-scripts`, `npm run build` e `npm test`. O pacote romdevtools fornece ca65, ld65 e o emulador. Para a interface, use `npm run test:web`; se necessário, informe o executável do Chromium em `CHROMIUM_PATH`.
+O **NES é a referência**, não o destino deste build: o site não emula o console nem inclui ROM. A adaptação preserva o terreno, as vistas e regras centrais, não o sinal analógico, o áudio ou a temporização exata do hardware. Não há backend, autenticação, banco de dados, WebGL nem renderização 3D em tempo real.
 
-## Exercício
-1. Preveja o resultado de pressionar B quatro vezes sem apertar A.
-2. Confirme nas duas versões. No NES, os bytes de estado são `$0000` (vista) e `$0001` (máscara dos cristais).
-3. Altere uma única paisagem em `scenes.mjs`, recompile e confira se a mesma alteração aparece em ambos.
+## Compilar e testar
 
-Referência: [Ridge](https://github.com/monteslu/retro-3d-ridge), de monteslu, inspirado por BX3D. O protótipo recria a ideia de vistas pré-calculadas com código e arte próprios. Não é uma porta integral: são quatro vistas fixas, sem deslocamento, áudio ou renderização 3D em tempo real.
+Requisite **Node.js 24 ou superior**. O build é reproduzido com o lockfile:
+
+```bash
+npm ci --ignore-scripts
+npm run build
+npm test
+npm run test:web
+```
+
+Para o teste de navegador, ajuste `CHROMIUM_PATH` se o Chromium não estiver em `/usr/bin/chromium`. O workflow prepara o executável automaticamente. O teste de motor verifica a rota original pelos sete cristais, a travessia do rio, a volta completa da câmera, o salto e as colisões. O teste de navegador verifica carregamento, entrada, rotação, reinício e layout móvel simulado.
+
+Para jogar localmente, sirva o diretório gerado e visite `http://localhost:8000/`:
+
+```bash
+python -m http.server --directory dist/site 8000
+```
+
+O [GitHub Pages](https://aloisiocosta-professor.github.io/vale-em-quatro/) recebe apenas `dist/site/` após a CI verde. O desenvolvimento segue feature → `develop` → release → `main`, conforme [CONTRIBUTING.md](CONTRIBUTING.md). O check obrigatório se chama **NES e Web** por compatibilidade com a proteção da branch; os testes atuais exercitam o jogo web.
+
+## Referências para análise automatizada
+
+Use a branch `main`, este README e [`llms.txt`](llms.txt). Para explicar o jogo, comece por `ridge.html`, `ridge-ui.js`, `ridge-core.ts` e `build-ridge.mjs`. Para descrever o gerador com precisão, inclua `vendor/ridge/` mesmo se a ferramenta esconder dependências vendorizadas. Confirme o commit analisado quando diagramas e resumos vierem de cache.
+
+## Créditos
+
+Terreno, projeções e arte gerados com [Ridge, de Luis Montes](https://github.com/monteslu/retro-3d-ridge/tree/5db87af157a8f90c68f4b0f24e09259f5b1d8314), fixado nesse commit. Veja [o aviso MIT do código upstream](vendor/ridge/LICENSE). O projeto Vale em Quatro e o repositório upstream são distintos.
