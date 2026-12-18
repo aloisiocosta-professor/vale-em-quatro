@@ -34,7 +34,7 @@ test('a saída web contém as 60 vistas da exportação NES, a raposa e atribui�
 
 test('o build publica só a versão de 60 vistas e o contexto canônico',async()=>{
  const published=await readdir('dist/site');
- assert.deepEqual(published.sort(),['LICENCA-RIDGE.txt','index.html','llms.txt','ridge','ridge-ui.js']);
+ assert.deepEqual(published.sort(),['LICENCA-RIDGE.txt','icon-192.png','icon-512.png','index.html','llms.txt','manifest.webmanifest','pwa-register.js','ridge','ridge-ui.js','sw.js']);
  const html=await readFile('dist/site/index.html','utf8');
  assert.match(html,/60 vistas/);
  assert.doesNotMatch(html,/prototipo\.html/);

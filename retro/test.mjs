@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {route,points,cell} from '../vendor/ridge/world.js';
+const map={up:'w',down:'s',left:'a',right:'d'};
+const commands='b'.repeat(60)+'vr'+route().map(s=>map[s]).join('')+'q';
+const log=execFileSync('sim65',['dist/retro/expedicao-ridge-sim6502'],{input:commands,encoding:'utf8'});
+const states=Array.from(log.matchAll(/CELULA:(\d+) VISTA:(\d+) CRISTAIS:(\d)\/7/g),m=>m.slice(1).map(Number));
+for(let i=0;i<=60;++i)assert.deepEqual(states[i],[cell(points[0]),i%60,0]);
+assert.deepEqual(states[61],[cell(points[0]),59,0]);
+assert.deepEqual(states[62],[cell(points[0]),0,0]);
+assert.deepEqual(states.at(-1),[cell(points.at(-1)),0,7]);
+assert.match(log,/VALE COMPLETO/);
+console.log('sim65: 60 orientações, giro reverso, reinício e rota de sete cristais em Assembly 6502.');

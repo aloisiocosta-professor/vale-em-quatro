@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.4.0
+
+- Distribui a PWA/Wasm com cache offline, a ROM NES MMC5 compilada de Ridge e a versão textual para sim65 (CPU 6502).
+- Valida os três alvos antes de empacotar a release e publica hashes SHA-256.
+- Mantém a Expedição de 60 vistas no Pages, sem ROM nem emulador no site.
+
 ## 0.3.0
 
 - Mantém somente a Expedição Ridge web de 60 vistas na árvore ativa e no GitHub Pages.

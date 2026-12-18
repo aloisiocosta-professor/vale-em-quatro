@@ -40,6 +40,24 @@ jobs:
         run: |
           export CHROMIUM_PATH="$(node --input-type=module -e "import c from '@sparticuz/chromium'; console.log(await c.executablePath());")"
           npm run test:web
+          npm run test:pwa
+      - name: Compilar cc65 fixado e testar os alvos retro
+        run: |
+          root="$RUNNER_TEMP/cc65"
+          git clone --depth 1 --branch V2.19 https://github.com/cc65/cc65 "$root"
+          test "$(git -C "$root" rev-parse HEAD)" = 555282497c3ecf8b313d87d5973093af19c35bd5
+          make -s -j2 -C "$root"
+          export PATH="$root/bin:$PATH"
+          npm run build:retro
+          npm run test:retro
+          npm install --prefix "$RUNNER_TEMP/ridge-emu" --ignore-scripts --no-audit --no-fund romdevtools@0.170.0
+          ROMDEVTOOLS_DIR="$RUNNER_TEMP/ridge-emu/node_modules/romdevtools" node retro/test-nes.mjs
+          npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vale-em-quatro-releases
+          path: dist/releases/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: vale-em-quatro
@@ -52,6 +70,8 @@ jobs:
           test -s _site/index.html
           test -s _site/ridge/59.png
           test -s _site/llms.txt
+          test -s _site/manifest.webmanifest
+          test -s _site/sw.js
           test ! -e _site/prototipo.html
       - name: Empacotar site aprovado
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -78,3 +98,36 @@ jobs:
       - name: Publicar artefato testado
         id: deploy
         uses: actions/deploy-pages@v4
+
+  release:
+    name: Publicar GitHub Release v0.4.0
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'chore(release): publicar pacotes v0.4.0')
+    needs: [verifica, publicar]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: vale-em-quatro-release-v0.4.0
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: vale-em-quatro-releases
+          path: release-files
+      - name: Publicar arquivos verificados e tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(jq -r .version package.json)" = 0.4.0
+          head="$(git ls-remote origin refs/heads/main | cut -f1)"
+          test "$head" = "$GITHUB_SHA"
+          test -z "$(git ls-remote origin refs/tags/v0.4.0)"
+          (cd release-files && sha256sum --check SHA256SUMS.txt)
+          gh release create v0.4.0 --target "$GITHUB_SHA" \
+            --title "Vale em Quatro · Expedição Ridge v0.4.0" \
+            --notes-file docs/RELEASES.md release-files/*.zip release-files/SHA256SUMS.txt
