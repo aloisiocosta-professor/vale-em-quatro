@@ -62,6 +62,7 @@ function draw(){
   if((bits>>(5-row))&1 || (inWater&&row===4))continue;
   ctx.drawImage(sprites,dir*24+col*8,size*120+pose*40+row*8,8,8,fx+col*8,fy+row*8,8,8);
  }
+ ctx.fillStyle='#000';ctx.fillRect(0,0,256,8);ctx.fillRect(0,232,256,8);ctx.fillRect(0,8,8,224);ctx.fillRect(248,8,8,224);
  statusFor(mask);
 }
 function unlock(){try{audio ||= new AudioContext();if(audio.state==='suspended')void audio.resume().catch(()=>{});}catch{}}

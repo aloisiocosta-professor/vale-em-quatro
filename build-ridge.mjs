@@ -6,7 +6,14 @@ const out='dist/site';
 await mkdir(out+'/ridge',{recursive:true});
 const {files}=makeProject(), maps=files['maps.bin'], chr=files['tiles.chr'];
 // NES palette IDs as used by upstream; analogue displays/emulators vary.
-const palette=['000000','003c00','047900','71c84b','047900','71c84b','d9efae','000000','1357c8','4189ff','9ac1ff','000000','003c00','71c84b','4189ff','000000','913700','ffc547','fffefe','000000'];
+const palette=[
+ '000000','003c00','168400','71cc3b', // $0F $09 $1A $2A
+ '000000','168400','71cc3b','d9efae', // $0F $1A $2A $39
+ '000000','1357c8','4189ff','9ac1ff', // $0F $11 $21 $31
+ '000000','003c00','71cc3b','4189ff', // $0F $09 $2A $21
+ '000000','a91e00','fffefe',         // fox outline, coat, highlights
+ '4260c8',                           // alternate sprite at the feet
+];
 function chunk(name,data){
  const kind=Buffer.from(name), size=Buffer.alloc(4), crc=Buffer.alloc(4);
  size.writeUInt32BE(data.length);crc.writeUInt32BE(crc32(Buffer.concat([kind,data])));
@@ -37,7 +44,7 @@ for(let v=0;v<60;v++){
 const sprites=Buffer.alloc(192*1920);
 for(let z=0;z<16;z++) for(let p=0;p<3;p++) for(let d=0;d<8;d++){
  const src=fox(z,p,d);
- for(let y=0;y<40;y++)for(let x=0;x<24;x++){const c=src[y*24+x];if(c)sprites[(z*120+p*40+y)*192+d*24+x]=15+c;}
+ for(let y=0;y<40;y++)for(let x=0;x<24;x++){const c=src[y*24+x];if(c)sprites[(z*120+p*40+y)*192+d*24+x]=y>=24&&c===2?19:15+c;}
 }
 await writeFile(out+'/ridge/fox.png',png(192,1920,sprites,true));
 const payload={projection:projection.toString('base64'),heights:Buffer.from(heights).toString('base64'),
