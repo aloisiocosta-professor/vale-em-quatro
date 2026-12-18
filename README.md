@@ -1,5 +1,18 @@
 # Vale em Quatro · protótipo 0.1.0
 
+**[Jogar no navegador](https://aloisiocosta-professor.github.io/vale-em-quatro/)**
+
+O site abre a **Expedição Ridge**, uma adaptação web baseada na edição NES do [Ridge](https://github.com/monteslu/retro-3d-ridge). A pé ou pulando, explore o terreno e atravesse o rio para achar sete cristais. Use as setas, A para pular, B para girar e esquerda + B para virar no sentido oposto, ou use os controles de toque.
+
+As 60 vistas e a raposa são geradas a partir do código original de Luis Montes no commit [5db87af](https://github.com/monteslu/retro-3d-ridge/tree/5db87af157a8f90c68f4b0f24e09259f5b1d8314), com os avisos MIT em [vendor/ridge/LICENSE](vendor/ridge/LICENSE). O navegador roda lógica reimplementada em [AssemblyScript](ridge-core.ts), não a ROM NES. A paleta RGB, o acompanhamento da câmera, a composição, os efeitos sonoros e o tempo de execução não pretendem reproduzir o sinal analógico e a temporização exata do console. Nenhum emulador ou ROM de terceiros é publicado pelo site.
+
+Para testar a Expedição localmente depois de compilar, sirva `dist/site` em HTTP (por exemplo, `python -m http.server --directory dist/site 8000`) e abra `http://localhost:8000/`.
+
+## Protótipo inicial preservado
+
+O texto abaixo descreve o protótipo de quatro vistas (web em `prototipo.html` e NES/NROM), que continua disponível separadamente.
+
+
 Um minijogo em que a raposa permanece no centro. Gire a câmera entre quatro vistas e colete um cristal em cada direção. Quatro luzes no rodapé mostram a coleta. O objetivo é comparar a lógica da mesma regra em duas arquiteturas.
 
 ## Jogar

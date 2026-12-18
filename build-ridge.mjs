@@ -1,0 +1,48 @@
+import {mkdir,readFile,writeFile,copyFile} from 'node:fs/promises';
+import {deflateSync,crc32} from 'node:zlib';
+import {makeProject} from './vendor/ridge/nes.js';
+import {heights,points,cell,fox} from './vendor/ridge/world.js';
+const out='dist/site';
+await mkdir(out+'/ridge',{recursive:true});
+const {files}=makeProject(), maps=files['maps.bin'], chr=files['tiles.chr'];
+// NES palette IDs as used by upstream; analogue displays/emulators vary.
+const palette=['000000','003c00','047900','71c84b','047900','71c84b','d9efae','000000','1357c8','4189ff','9ac1ff','000000','003c00','71c84b','4189ff','000000','913700','ffc547','fffefe','000000'];
+function chunk(name,data){
+ const kind=Buffer.from(name), size=Buffer.alloc(4), crc=Buffer.alloc(4);
+ size.writeUInt32BE(data.length);crc.writeUInt32BE(crc32(Buffer.concat([kind,data])));
+ return Buffer.concat([size,kind,data,crc]);
+}
+function png(w,h,pixels,transparent=false){
+ const hdr=Buffer.alloc(13);hdr.writeUInt32BE(w);hdr.writeUInt32BE(h,4);hdr[8]=8;hdr[9]=3;
+ const rows=Buffer.alloc((w+1)*h);for(let y=0;y<h;y++)pixels.copy(rows,y*(w+1)+1,y*w,(y+1)*w);
+ const colors=Buffer.from(palette.join(''),'hex');
+ return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',hdr),chunk('PLTE',colors),
+  ...(transparent?[chunk('tRNS',Buffer.from([0]))]:[]),chunk('IDAT',deflateSync(rows,{level:6})),chunk('IEND',Buffer.alloc(0))]);
+}
+const projection=Buffer.alloc(60*1024*6);
+for(let v=0;v<60;v++){
+ const bank=maps.subarray(v*16384,(v+1)*16384), pixels=Buffer.alloc(768*512);
+ let p=12288;
+ for(let i=0;i<1024;i++) if(heights[i]!==255){bank.copy(projection,(v*1024+i)*6,p,p+6);p+=6;}
+ for(let tile=0;tile<6144;tile++){
+  const ext=bank[tile+6144], slot=(bank[tile]|((ext&63)<<8))*16, color=(ext>>6)*4;
+  const start=(tile%96)*8+Math.floor(tile/96)*6144;
+  for(let y=0;y<8;y++) for(let x=0;x<8;x++){
+   const shift=7-x;
+   pixels[start+y*768+x]=color+(((chr[slot+y+8]>>shift)&1)*2)+((chr[slot+y]>>shift)&1);
+  }
+ }
+ await writeFile(out+'/ridge/'+v+'.png',png(768,512,pixels));
+}
+const sprites=Buffer.alloc(192*1920);
+for(let z=0;z<16;z++) for(let p=0;p<3;p++) for(let d=0;d<8;d++){
+ const src=fox(z,p,d);
+ for(let y=0;y<40;y++)for(let x=0;x<24;x++){const c=src[y*24+x];if(c)sprites[(z*120+p*40+y)*192+d*24+x]=15+c;}
+}
+await writeFile(out+'/ridge/fox.png',png(192,1920,sprites,true));
+const payload={projection:projection.toString('base64'),heights:Buffer.from(heights).toString('base64'),
+ spawn:cell(points[0]),gems:points.slice(1).map(cell),wasm:(await readFile('dist/ridge.wasm')).toString('base64')};
+await writeFile(out+'/index.html',(await readFile('ridge.html','utf8')).replace('__RIDGE_DATA__',JSON.stringify(payload)));
+await copyFile('ridge-ui.js',out+'/ridge-ui.js');
+await copyFile('dist/vale-em-quatro.html',out+'/prototipo.html');
+await copyFile('vendor/ridge/LICENSE',out+'/LICENCA-RIDGE.txt');

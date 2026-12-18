@@ -47,8 +47,10 @@ jobs:
           if-no-files-found: error
       - name: Preparar entrada do site
         run: |
-          install -Dm644 dist/vale-em-quatro.html _site/index.html
-          cmp dist/vale-em-quatro.html _site/index.html
+          mkdir -p _site
+          cp -a dist/site/. _site/
+          test -s _site/index.html
+          test -s _site/ridge/59.png
       - name: Empacotar site aprovado
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
