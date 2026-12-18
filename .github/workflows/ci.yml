@@ -25,7 +25,8 @@ jobs:
           TRIGGERING_ACTOR: ${{ github.triggering_actor }}
           PUSHER: ${{ github.event.pusher.name }}
           SHA: ${{ github.sha }}
-        run: printf 'Evento: %s\n\nAtor: %s\n\nAcionador: %s\n\nPusher (quando aplicável): %s\n\nCommit do workflow: %s\n' "$EVENT" "$ACTOR" "$TRIGGERING_ACTOR" "$PUSHER" "$SHA" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          printf 'Evento: %s\n\nAtor: %s\n\nAcionador: %s\n\nPusher (quando aplicável): %s\n\nCommit do workflow: %s\n' "$EVENT" "$ACTOR" "$TRIGGERING_ACTOR" "$PUSHER" "$SHA" >> "$GITHUB_STEP_SUMMARY"
       - name: Validar título do PR
         if: github.event_name == 'pull_request'
         env:
