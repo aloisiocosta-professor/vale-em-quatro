@@ -5,12 +5,16 @@
     "playwright-core": "1.66.1"
   },
   "name": "vale-em-quatro",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "scripts": {
     "build": "node -e \"require('node:fs').mkdirSync('dist',{recursive:true})\" && asc ridge-core.ts -o dist/ridge.wasm --optimize --runtime stub && node build-ridge.mjs",
     "test": "node --test test-ridge.mjs",
-    "test:web": "node test-ridge-web.mjs"
+    "test:web": "node test-ridge-web.mjs",
+    "build:retro": "node retro/build.mjs",
+    "test:retro": "node retro/test.mjs",
+    "test:pwa": "node test-pwa.mjs",
+    "package": "bash scripts/package.sh"
   },
   "type": "module",
   "engines": {
